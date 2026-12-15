@@ -1,0 +1,124 @@
+% extra.tex —— 在 style.tex 之上的补充：封面、导读盒、表格与目录设置
+\usetikzlibrary{calc}
+
+% ===== A0. 数学与排版补丁 =====
+\usepackage{mathtools}
+\usepackage{adjustbox}
+% 中英混排 + 长行内公式的容错：宁可轻微拉开间距，也不要冲出右边距
+\setlength{\emergencystretch}{6em}
+\tolerance=2000
+\hbadness=10000
+
+% ===== A. 额外配色 =====
+\definecolor{CoverNavy}{HTML}{0A1730}
+\definecolor{CoverBlue}{HTML}{1B3A6B}
+\definecolor{CoverAccent}{HTML}{9CBCEB}
+\definecolor{CoverGold}{HTML}{D8B25A}
+
+% ===== A1. 矢量三角符号（unicode-math 下 $\blacktriangle$ 会渲染成空白，改用 TikZ 画）=====
+\newcommand{\symtriup}{\tikz[baseline=-0.12ex,x=1em,y=1em]{\fill (0,0) -- (0.58,0) -- (0.29,0.50) -- cycle;}}
+\newcommand{\symtriri}{\tikz[baseline=-0.12ex,x=1em,y=1em]{\fill (0.02,0) -- (0.02,0.50) -- (0.50,0.25) -- cycle;}}
+
+% ===== B. 章节导读盒（本章核心脉络）=====
+\newtcolorbox{leadbox}{
+  enhanced, breakable,
+  colback=ThmBg!55!white, colframe=ThmMain!55,
+  boxrule=0pt, leftrule=3pt, arc=0pt,
+  top=5pt, bottom=5pt, left=9pt, right=9pt,
+  before skip=8pt, after skip=10pt
+}
+
+% ===== C. 分隔线 =====
+\newcommand{\divider}{%
+  \par\vspace{3pt}%
+  \noindent{\color{ThmMain!22}\rule{\linewidth}{0.7pt}}%
+  \par\vspace{7pt}%
+}
+
+% ===== D. 表格自适应：整表 \small，列宽用 p{} 自动换行（由 fit_tables.py 计算）=====
+\AtBeginEnvironment{longtable}{\setlength{\tabcolsep}{4pt}%
+  \renewcommand{\arraystretch}{1.05}\setlength{\parskip}{0pt}}
+\setlength{\LTpre}{5pt}
+\setlength{\LTpost}{7pt}
+
+% ===== E. 目录：两级、彩色 =====
+\setcounter{tocdepth}{2}
+\renewcommand{\contentsname}{目\quad 录}
+\AtBeginDocument{%
+  \hypersetup{pdftitle={普通物理 1 \& 2 · 复习精讲讲义},
+              pdfsubject={普通物理十一章精讲与 44 道综合大题}}%
+}
+
+% ===== F. TikZ 极简深蓝封面 =====
+\newcommand{\makecover}{%
+\begin{titlepage}
+\thispagestyle{empty}%
+\begin{tikzpicture}[remember picture, overlay]
+  % 底色
+  \fill[CoverNavy] (current page.south west) rectangle (current page.north east);
+  % 右上角冷光晕
+  \shade[inner color=CoverBlue!85!CoverNavy, outer color=CoverNavy, opacity=0.75]
+    ([xshift=17.5cm,yshift=27.0cm]current page.south west) circle (11cm);
+  % 细网格（竖）
+  \foreach \i in {1,...,13}{%
+    \draw[white,opacity=0.03,line width=0.3pt]
+      ([xshift=\i*1.5cm]current page.south west) -- ([xshift=\i*1.5cm]current page.north west);
+  }
+  % 左下同心弧
+  \foreach \r in {1.6,2.9,4.2}{%
+    \draw[CoverAccent,opacity=0.18,line width=0.6pt]
+      ([xshift=2.2cm,yshift=2.2cm]current page.south west) circle (\r);
+  }
+  % 左侧竖条
+  \fill[CoverAccent,opacity=0.9]
+    ([xshift=2.3cm,yshift=4.4cm]current page.south west) rectangle
+    ([xshift=2.42cm,yshift=10.6cm]current page.south west);
+\end{tikzpicture}%
+\vspace*{4.6cm}%
+\begin{flushleft}%
+\hspace*{3.0cm}{\color{CoverAccent}\sffamily\footnotesize\bfseries PHYSICS 1 \& 2\ \ ·\ \ LECTURE NOTES}\\[1.0em]
+\hspace*{3.0cm}{\color{white}\sffamily\bfseries\fontsize{38}{44}\selectfont 普通物理}\\[0.30em]
+\hspace*{3.0cm}{\color{white!92}\sffamily\fontsize{21}{26}\selectfont 复习精讲讲义（上·下）}\\[1.35em]
+\hspace*{3.0cm}{\color{CoverGold}\rule{4.0cm}{1.4pt}}
+\end{flushleft}%
+\vspace{0.75cm}%
+\begin{flushleft}%
+\hspace*{3.0cm}{\color{white!88}\sffamily\normalsize 从牛顿定律到热力学、电磁与光学的完整推导}\\[0.45em]
+\hspace*{3.0cm}{\color{white!62}\sffamily\small 十一章精讲\ \ ·\ \ 44 道综合大题\ \ ·\ \ 作业与期中真题补漏}
+\end{flushleft}%
+\vfill
+\begin{flushleft}%
+\hspace*{3.0cm}{\color{CoverAccent}\sffamily\scriptsize 结\ \ 构}\\[0.7em]
+\hspace*{3.0cm}{\color{CoverAccent!85!white}\sffamily\small\bfseries I}\ \ {\color{white!80}\sffamily\small 上册｜普通物理 1（力学·流体·振动波·热学）}\\[0.35em]
+\hspace*{3.0cm}{\color{CoverAccent!85!white}\sffamily\small\bfseries II}\ \ {\color{white!80}\sffamily\small 下册｜普通物理 2（电磁·电路·光学·相对论）}\\[0.35em]
+\hspace*{3.0cm}{\color{CoverAccent!85!white}\sffamily\small\bfseries III}\ \ {\color{white!80}\sffamily\small 融会贯通综合题库（44 题）}
+\end{flushleft}%
+\vspace{1.1cm}%
+\noindent\hspace*{3.0cm}\makebox[\dimexpr\linewidth-3.0cm\relax][r]{\color{white!55}\sffamily\small 2026 年 12 月}%
+\vspace{1.6cm}%
+\end{titlepage}%
+\setcounter{page}{1}%
+}
+
+% ===== F0. 页眉跟随当前章（把 subsection 提升为 \leftmark）=====
+\renewcommand{\subsectionmark}[1]{\markboth{#1}{}}
+
+% ===== G. 部分扉页（第一部分 / 第二部分 / 第三部分）=====
+\newcommand{\partpage}[2]{%
+  \clearpage
+  \thispagestyle{empty}%
+  \vspace*{6.0cm}%
+  \begin{flushleft}%
+  \hspace*{2.0cm}{\color{ThmMain!60}\sffamily\footnotesize\bfseries PART}\\[1.0em]
+  \hspace*{2.0cm}{\color{SlateDark}\sffamily\bfseries\fontsize{27}{33}\selectfont #1}\\[0.85em]
+  \hspace*{2.0cm}{\color{CoverGold}\rule{5.4cm}{1.3pt}}\\[0.85em]
+  \hspace*{2.0cm}{\color{ThmMain}\sffamily\large #2}%
+  \end{flushleft}%
+  \vfill
+  \markboth{#1：#2}{}%
+  \addcontentsline{toc}{section}{#1：#2}%
+  \clearpage
+}
+
+% ===== H. 页眉书名 =====
+\fancyhead[L]{\footnotesize\sffamily\color{ProofMain}《普通物理 1 \& 2》复习精讲讲义}

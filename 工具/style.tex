@@ -1,0 +1,148 @@
+% style.tex —— 现代数学教材级 XeLaTeX 排版皮肤
+\usepackage{amsmath, amssymb, amsthm, bbm, etoolbox}
+\usepackage{booktabs, longtable, array, colortbl}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usepackage[most]{tcolorbox}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+
+% ===== 1. 学术配色盘 =====
+\definecolor{ThmMain}{HTML}{1E3A8A}    % 深克莱因蓝（定理/命题/引理）
+\definecolor{ThmBg}{HTML}{F3F7FF}      % 极淡冰蓝底
+\definecolor{DefMain}{HTML}{0F766E}    % 青松绿（定义）
+\definecolor{DefBg}{HTML}{F0FDFA}      % 极淡薄荷底
+\definecolor{ProofMain}{HTML}{475569}  % 质感石板灰（证明思路）
+\definecolor{ProofBg}{HTML}{F8FAFC}    % 极淡浅灰底
+\definecolor{WarnMain}{HTML}{B45309}   % 琥珀棕红（易混/注意）
+\definecolor{WarnBg}{HTML}{FFFBEB}     % 极淡暖黄底
+\definecolor{ProbMain}{HTML}{4338CA}   % 靛青紫（综合大题）
+\definecolor{ProbBg}{HTML}{F5F3FF}     % 极淡紫底
+\definecolor{SlateDark}{HTML}{1E293B}  % 正文深灰黑（比纯黑护眼高级）
+
+% ===== 2. 自动兼容 \mathbb{1} =====
+\let\oldmathbb\mathbb
+\renewcommand{\mathbb}[1]{%
+  \ifstrequal{#1}{1}{\mathbbm{1}}{\oldmathbb{#1}}%
+}
+
+% ===== 3. 章节标题美化（原生 ctexset，零冲突）=====
+\ctexset{
+  section = {
+    format = \Large\bfseries\sffamily\color{ThmMain}\raggedright,
+    beforeskip = 1.6em,
+    afterskip = 0.7em,
+    aftertitle = \par\nobreak\vspace{3pt}{\color{ThmMain!65}\hrule height 1.1pt}\vspace{4pt}
+  },
+  subsection = {
+    format = \large\bfseries\sffamily\color{DefMain}\raggedright,
+    beforeskip = 1.2em,
+    afterskip = 0.45em
+  },
+  subsubsection = {
+    format = \normalsize\bfseries\sffamily\color{ProbMain}\raggedright,
+    beforeskip = 0.9em,
+    afterskip = 0.3em
+  }
+}
+
+% ===== 4. 五大出版级内容盒子 =====
+% (1) 定理 / 命题 / 引理 / 推论盒（悬浮标签头，Springer 风格）
+\newtcolorbox{thmbox}[1]{
+  enhanced, breakable,
+  colback=ThmBg, colframe=ThmMain,
+  coltitle=white, fonttitle=\bfseries\sffamily\normalsize,
+  title={#1},
+  attach boxed title to top left={yshift=-2.2mm, xshift=3.5mm},
+  boxed title style={colback=ThmMain, colframe=ThmMain, arc=2.5pt, top=1.5pt, bottom=1.5pt, left=6pt, right=6pt},
+  boxrule=0.75pt, arc=3pt,
+  top=4.5mm, bottom=2.8mm, left=3.5mm, right=3.5mm,
+  before skip=9pt, after skip=7pt
+}
+
+% (2) 定义盒（青松绿悬浮标签头）
+\newtcolorbox{defbox}[1]{
+  enhanced, breakable,
+  colback=DefBg, colframe=DefMain,
+  coltitle=white, fonttitle=\bfseries\sffamily\normalsize,
+  title={#1},
+  attach boxed title to top left={yshift=-2.2mm, xshift=3.5mm},
+  boxed title style={colback=DefMain, colframe=DefMain, arc=2.5pt, top=1.5pt, bottom=1.5pt, left=6pt, right=6pt},
+  boxrule=0.75pt, arc=3pt,
+  top=4.5mm, bottom=2.8mm, left=3.5mm, right=3.5mm,
+  before skip=9pt, after skip=7pt
+}
+
+% (3) 证明思路盒（清爽浅灰左竖线）
+\newtcolorbox{proofbox}{
+  enhanced, breakable,
+  colback=ProofBg, colframe=ProofMain,
+  boxrule=0pt, leftrule=2.5pt, arc=0pt,
+  top=4pt, bottom=4pt, left=8pt, right=8pt,
+  before skip=4pt, after skip=7pt,
+  % 盒内字号跟随正文（不再 \small）
+}
+
+% (4) 易混 / 注意警示盒（琥珀暖黄左粗线）
+\newtcolorbox{warnbox}{
+  enhanced, breakable,
+  colback=WarnBg, colframe=WarnMain,
+  boxrule=0.5pt, leftrule=3.5pt, arc=2pt,
+  top=5pt, bottom=5pt, left=8pt, right=8pt,
+  before skip=6pt, after skip=7pt,
+  % 盒内字号跟随正文（不再 \small）
+}
+
+% (5) 综合大题卡片 & 思考锦囊盒
+\newtcolorbox{probbox}[1]{
+  enhanced, breakable,
+  colback=white, colframe=ProbMain,
+  coltitle=white, fonttitle=\bfseries\sffamily,
+  title={#1},
+  boxrule=0.9pt, arc=3pt,
+  top=3mm, bottom=3mm, left=3.5mm, right=3.5mm,
+  before skip=12pt, after skip=6pt
+}
+
+\newtcolorbox{hintbox}{
+  enhanced, breakable,
+  colback=ProbBg, colframe=ProbMain!70,
+  boxrule=0pt, leftrule=3pt, arc=2pt,
+  top=4pt, bottom=4pt, left=8pt, right=8pt,
+  before skip=4pt, after skip=6pt,
+  % 盒内字号跟随正文（不再 \small）
+}
+
+% Markdown 默认引用块 (>) 自动映射为易混警示盒
+\renewenvironment{quote}{\begin{warnbox}}{\end{warnbox}}
+
+% ===== 5. 告别丑黑圆点：精致彩色列表符 =====
+\setlist[itemize,1]{label=\textcolor{ThmMain}{\tiny$\blacksquare$}, leftmargin=1.6em, itemsep=3pt, topsep=4pt}
+\setlist[itemize,2]{label=\textcolor{DefMain}{\scriptsize$\triangleright$}, leftmargin=1.5em, itemsep=2pt, topsep=2pt}
+\setlist[enumerate,1]{label=\textcolor{ThmMain}{\bfseries\arabic*.}, leftmargin=1.8em, itemsep=3pt, topsep=4pt}
+
+% ===== 6. 行距、表格与页眉页脚 =====
+\linespread{1.3}
+\setlength{\parskip}{5pt}
+\renewcommand{\arraystretch}{1.32}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{ProofMain}《概率论基础》深度复习精讲讲义}
+\fancyhead[R]{\footnotesize\sffamily\color{ThmMain}\nouppercase{\leftmark}}
+\fancyfoot[C]{\footnotesize\sffamily\color{ProofMain}— \thepage\ —}
+\renewcommand{\headrulewidth}{0.5pt}
+\renewcommand{\headrule}{\hbox to\headwidth{\color{ThmMain!35}\leaders\hrule height \headrulewidth\hfill}}
+
+\AtBeginDocument{%
+  \color{SlateDark}%
+  \hypersetup{
+    colorlinks=true,
+    linkcolor=ThmMain,
+    urlcolor=DefMain,
+    citecolor=ThmMain
+  }%
+}
+
+% ===== 7. 盒子内正文顶格（去掉首行缩进）=====
+\tcbset{before upper={\setlength{\parindent}{0pt}}}

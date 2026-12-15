@@ -1,0 +1,23 @@
+# 编译中间产物
+*.aux
+*.log
+*.toc
+*.out
+*.synctex.gz
+*.fls
+*.fdb_latexmk
+*_beauty.md
+# pandoc 生成的临时 tex（extra_*.tex / style.tex 是源文件，勿忽略）
+phys.tex
+beauty.tex
+test_tri.*
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# 系统
+.DS_Store
+Thumbs.db
+Desktop.ini
